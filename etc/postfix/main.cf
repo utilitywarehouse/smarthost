@@ -42,6 +42,9 @@ smtp_sasl_auth_enable = yes
 smtp_sasl_password_maps = static:
 smtp_sasl_security_options = noanonymous
 smtp_tls_security_level = encrypt
+# Ignore the "TLS-Required: no" message header (on by default since Postfix
+# 3.10): a sender could turn encrypt into may for the relay host.
+tls_required_enable = no
 
 smtpd_recipient_restrictions =
   check_recipient_access lmdb:/etc/postfix/blacklisted_domains
@@ -73,3 +76,7 @@ smtpd_data_restrictions = check_sender_access pcre:/etc/postfix/sender_access
 smtpd_tls_security_level = may
 smtpd_tls_cert_file = /path/to/cert.pem
 smtpd_tls_key_file = /path/to/key.pem
+# Do not offer REQUIRETLS (on by default since Postfix 3.11): it needs a relay
+# host with a verified certificate, so such mail would wait in the queue and
+# bounce days later. Without the offer the sender knows straight away.
+requiretls_enable = no
